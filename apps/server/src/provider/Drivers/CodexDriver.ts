@@ -91,7 +91,7 @@ function codexCustomApiLaunchArgs(config: CodexSettings): string {
     "-c", 'model_provider="t3-custom"',
     "-c", 'model_providers.t3-custom.name="Custom OpenAI-compatible API"',
     "-c", `model_providers.t3-custom.base_url=${quote(baseUrl.replace(/\/+$/, ""))}`,
-    "-c", 'model_providers.t3-custom.wire_api="responses"',
+    "-c", `model_providers.t3-custom.wire_api="${config.customApiWireApi}"`,
     "-c", `model_providers.t3-custom.env_key="${CODEX_CUSTOM_API_KEY_ENV}"`,
     ...(config.customApiModel.trim() ? ["-c", `model=${quote(config.customApiModel.trim())}`] : []),
   ].join(" ");
