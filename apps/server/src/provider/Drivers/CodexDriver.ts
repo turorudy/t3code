@@ -77,6 +77,26 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 const decodeCodexSettings = Schema.decodeSync(CodexSettings);
 
 const DRIVER_KIND = ProviderDriverKind.make("codex");
+const CODEX_CUSTOM_API_KEY_ENV = "T3CODE_CUSTOM_API_KEY";
+
+function codexCustomApiLaunchArgs(config: CodexSettings): string {
+  const baseUrl = config.customApiBaseUrl.trim();
+  if (!baseUrl) return "";
+  const parsed = new URL(baseUrl);
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("Custom API base URL must use HTTP or HTTPS.");
+  }
+  const quote = (value: string) => JSON.stringify(value);
+  return [
+    "-c", 'model_provider="t3-custom"',
+    "-c", 'model_providers.t3-custom.name="Custom OpenAI-compatible API"',
+    "-c", `model_providers.t3-custom.base_url=${quote(baseUrl.replace(/\\/+$/, ""))}`,
+    "-c", 'model_providers.t3-custom.wire_api="responses"',
+    "-c", `model_providers.t3-custom.env_key="${CODEX_CUSTOM_API_KEY_ENV}"`,
+    ...(config.customApiModel.trim() ? ["-c", `model=${quote(config.customApiModel.trim())}`] : []),
+  ].join(" ");
+}
+
 const CODEX_STANDALONE_HOME_PATTERN = /^(.*)\/packages\/standalone\//is;
 
 function codexStandaloneHome(commandPath: string): string | null {
@@ -197,10 +217,16 @@ export const CodexDriver: ProviderDriver<
     const installation = yield* CodexInstallation.CodexInstallation;
     const modelCatalog = yield* ModelCatalog.ModelCatalog;
     const currentCatalog = modelCatalog.current(DRIVER_KIND);
-    const processEnv = yield* mergeProviderInstanceEnvironment(
+    const mergedEnvironment = yield* mergeProviderInstanceEnvironment(
       environment,
       yield* HostProcess.Environment,
     );
+    const processEnv = {
+      ...mergedEnvironment,
+      ...(config.customApiKey.trim()
+        ? { [CODEX_CUSTOM_API_KEY_ENV]: config.customApiKey.trim() }
+        : {}),
+    };
     const environmentHome = processEnv.CODEX_HOME;
     const homeConfig =
       !config.homePath.trim() && environmentHome?.trim()
@@ -231,7 +257,10 @@ export const CodexDriver: ProviderDriver<
       enabled,
       binaryPath: expandHomePath(config.binaryPath, yield* HostProcess.HomeDirectory),
       homePath: homeLayout.effectiveHomePath ?? "",
-      launchArgs: codexHomeLaunchArgs(pathService, homeLayout, config.launchArgs),
+      launchArgs: [
+        codexHomeLaunchArgs(pathService, homeLayout, config.launchArgs),
+        codexCustomApiLaunchArgs(config),
+      ].filter(Boolean).join(" "),
     } satisfies CodexSettings;
     const resolveInstallation = yield* makeCachedProviderMaintenanceResolution(
       resolveProviderMaintenanceCapabilitiesEffect(
@@ -257,9 +286,9 @@ export const CodexDriver: ProviderDriver<
         instanceId,
         displayName,
         accentColor,
-        environment,
+        environment: processEnv,
         enabled,
-        config: homeConfig,
+        config: { ...homeConfig, launchArgs: effectiveConfig.launchArgs },
       },
       {
         onUsageLimits: (update) => snapshot.applyUsageLimits(update),
