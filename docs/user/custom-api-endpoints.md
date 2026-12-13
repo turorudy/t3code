@@ -11,6 +11,6 @@ T3 Code's existing Codex CLI provider can be pointed at an OpenAI-compatible end
 5. Set **Custom API key** if the endpoint requires one. The key is stored as a host-side secret.
 6. Start a new Codex thread so the provider starts with the updated configuration.
 
-T3 Code configures Codex's custom provider using the Responses API protocol and passes the key through a dedicated environment variable. The endpoint must support the OpenAI Responses API. This setting affects the selected Codex instance only; it does not change other providers.
+Choose **Responses API** or **Chat Completions** under **API protocol**, matching the interface your endpoint supports. T3 Code passes the key through a dedicated environment variable. This setting affects the selected Codex instance only; it does not change other providers.
 
 Leave **Custom API base URL** empty to use the normal Codex configuration.
