@@ -842,7 +842,16 @@ export const CodexSettings = makeProviderSettingsSchema(
     ),
   },
   {
-    order: ["binaryPath", "homePath", "shadowHomePath", "launchArgs", "customApiBaseUrl", "customApiModel", "customApiWireApi", "customApiKey"],
+    order: [
+      "binaryPath",
+      "homePath",
+      "shadowHomePath",
+      "launchArgs",
+      "customApiBaseUrl",
+      "customApiModel",
+      "customApiWireApi",
+      "customApiKey",
+    ],
   },
 );
 export type CodexSettings = typeof CodexSettings.Type;
