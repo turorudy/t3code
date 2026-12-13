@@ -11,6 +11,10 @@ Connect during onboarding or in **Settings → Providers** (select your target e
 - **Speed options**: Fast and Ultrafast speeds are not available through ChatGPT sharing—[use an existing Codex login](#use-an-existing-codex-login) instead.
 - Disconnecting stops running threads while preserving history.
 
+## Use a custom OpenAI-compatible API
+
+For an existing Codex CLI instance, T3 Code can configure a custom API endpoint. See [custom API endpoints](./custom-api-endpoints.md) for setup and protocol compatibility.
+
 ## Use an existing Codex login
 
 Run `codex login` on the environment's machine, then add a Codex instance in **Settings → Providers** via **Configure manually**. See [provider setup](./install.md#providers) for installation details.
