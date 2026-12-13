@@ -86,6 +86,9 @@ function codexCustomApiLaunchArgs(config: CodexSettings): string {
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     throw new Error("Custom API base URL must use HTTP or HTTPS.");
   }
+  if (parsed.username || parsed.password) {
+    throw new Error("Put API credentials in the Custom API key field, not the URL.");
+  }
   const quote = (value: string) => JSON.stringify(value);
   return [
     "-c", 'model_provider="t3-custom"',
