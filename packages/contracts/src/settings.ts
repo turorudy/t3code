@@ -808,6 +808,21 @@ export const CodexSettings = makeProviderSettingsSchema(
         providerSettingsForm: { placeholder: "e.g. gpt-4.1", clearWhenEmpty: "omit" },
       }),
     ),
+    customApiWireApi: Schema.Literals(["responses", "chat"]).pipe(
+      Schema.withDecodingDefault(Effect.succeed("responses" as const)),
+      Schema.annotateKey({
+        title: "API protocol",
+        description: "Choose Responses API or Chat Completions compatibility.",
+        providerSettingsForm: {
+          control: "select",
+          options: [
+            { value: "responses", label: "Responses API" },
+            { value: "chat", label: "Chat Completions" },
+          ],
+          clearWhenEmpty: "omit",
+        },
+      }),
+    ),
     customApiKey: SettingsSecretValue.pipe(
       secretSetting,
       Schema.withDecodingDefault(Effect.succeed("")),
@@ -827,7 +842,7 @@ export const CodexSettings = makeProviderSettingsSchema(
     ),
   },
   {
-    order: ["binaryPath", "homePath", "shadowHomePath", "launchArgs", "customApiBaseUrl", "customApiModel", "customApiKey"],
+    order: ["binaryPath", "homePath", "shadowHomePath", "launchArgs", "customApiBaseUrl", "customApiModel", "customApiWireApi", "customApiKey"],
   },
 );
 export type CodexSettings = typeof CodexSettings.Type;
