@@ -792,13 +792,66 @@ export const CodexSettings = makeProviderSettingsSchema(
         description: "Additional CLI arguments passed to codex app-server on session start.",
       }),
     ),
+    customApiBaseUrl: TrimmedString.pipe(
+      Schema.withDecodingDefault(Effect.succeed("")),
+      Schema.annotateKey({
+        title: "Custom API base URL",
+        description: "OpenAI-compatible API endpoint. Used by existing Codex CLI instances.",
+        providerSettingsForm: { placeholder: "https://api.example.com/v1", clearWhenEmpty: "omit" },
+      }),
+    ),
+    customApiModel: TrimmedString.pipe(
+      Schema.withDecodingDefault(Effect.succeed("")),
+      Schema.annotateKey({
+        title: "Custom API model",
+        description: "Model identifier exposed by your API endpoint.",
+        providerSettingsForm: { placeholder: "e.g. gpt-4.1", clearWhenEmpty: "omit" },
+      }),
+    ),
+    customApiWireApi: Schema.Literals(["responses", "chat"]).pipe(
+      Schema.withDecodingDefault(Effect.succeed("responses" as const)),
+      Schema.annotateKey({
+        title: "API protocol",
+        description: "Choose Responses API or Chat Completions compatibility.",
+        providerSettingsForm: {
+          control: "select",
+          options: [
+            { value: "responses", label: "Responses API" },
+            { value: "chat", label: "Chat Completions" },
+          ],
+          clearWhenEmpty: "omit",
+        },
+      }),
+    ),
+    customApiKey: SettingsSecretValue.pipe(
+      secretSetting,
+      Schema.withDecodingDefault(Effect.succeed("")),
+      Schema.annotateKey({
+        title: "Custom API key",
+        description: "Stored separately on the host and sent only to your configured endpoint.",
+        providerSettingsForm: {
+          control: "password",
+          placeholder: "Optional",
+          clearWhenEmpty: "omit",
+        },
+      }),
+    ),
     customModels: Schema.Array(CustomModelSetting).pipe(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
   },
   {
-    order: ["binaryPath", "homePath", "shadowHomePath", "launchArgs"],
+    order: [
+      "binaryPath",
+      "homePath",
+      "shadowHomePath",
+      "launchArgs",
+      "customApiBaseUrl",
+      "customApiModel",
+      "customApiWireApi",
+      "customApiKey",
+    ],
   },
 );
 export type CodexSettings = typeof CodexSettings.Type;
