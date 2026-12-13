@@ -1,5 +1,5 @@
 import { resolveProviderProbeTimeoutMs } from "@t3tools/provider-core/server/snapshotProbe";
-import { CodexSettings, ProviderDriverKind } from "@t3tools/contracts";
+import { CodexSettings, ProviderDriverKind, settingsSecretLiteral } from "@t3tools/contracts";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import type * as Signature from "effect/crypto/Signature";
@@ -223,8 +223,8 @@ export const CodexDriver: ProviderDriver<
     );
     const processEnv = {
       ...mergedEnvironment,
-      ...(config.customApiKey.trim()
-        ? { [CODEX_CUSTOM_API_KEY_ENV]: config.customApiKey.trim() }
+      ...(settingsSecretLiteral(config.customApiKey).trim()
+        ? { [CODEX_CUSTOM_API_KEY_ENV]: settingsSecretLiteral(config.customApiKey).trim() }
         : {}),
     };
     const environmentHome = processEnv.CODEX_HOME;
